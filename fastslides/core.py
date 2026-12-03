@@ -7,15 +7,15 @@ import fastcore.xtras  # for patches  # chkstyle: ignore
 from fastcore.meta import delegates
 from fastcore.script import call_parse
 
-from aidialog.dialog import dlg2md
+from aihist.hist import dlg2md
 from aidialog.ipynb import read_ipynb
 
 from mdhtml import DASHES, replacements, md2mdhtml, mdhtml2dom, mdhtml2html
 from mdhtml.export import Html
 from mdhtml.mustache import MUSTACHE, mustache_pill
 from mdhtml._cli import parse_args, read_src
-from mdhtml.md2html import CACHE, HlMode, RefsMode, _inline_imgs, page
-from mdhtml.viewmd import TYPROSE, _head_section
+from mdhtml.md2html import ANSWERUI_CSS, CACHE, HlMode, RefsMode, _inline_imgs, page
+from mdhtml.viewmd import _head_section
 
 __all__ = ['mdhtml2slides', 'render', 'html2pdf', 'main']
 
@@ -94,12 +94,12 @@ def render(
     "The slides page for `file` as one self-contained HTML string, local images inlined; warnings print"
     text = dlg2md(read_ipynb(file), exportfilter=exported) if file and file.endswith(".ipynb") else read_src(file)
     src = md2mdhtml(text, implicit_figures=implicit_figures, frontmatter=False,
-        templates=MUSTACHE, callbacks={'template_token': mustache_pill, 'text': replacements(*DASHES)}, **kwargs)
+        templates=MUSTACHE, callbacks={'operation': mustache_pill, 'text': replacements(*DASHES)}, **kwargs)
     html = mdhtml2slides(src, refs=refs, hl=None if hl == HlMode.off else hl)
     for w in [*src.warnings, *html.warnings]: print(w)
     base = Path(file).resolve().parent if file else Path.cwd()
     return page(_inline_imgs(html, base) + f"<style>{CSS}</style><script>{JS}</script>", title=Path(file).stem if file else "slides",
-        preview=refs != RefsMode.resolve, head=[f'<link rel="stylesheet" href="{TYPROSE}">', *(_head_section(f) for f in head or ())])
+        preview=refs != RefsMode.resolve, head=[f'<link rel="stylesheet" href="{ANSWERUI_CSS}">', *(_head_section(f) for f in head or ())])
 
 
 async def html2pdf(html, pdf):
